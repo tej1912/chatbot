@@ -14,8 +14,13 @@ from app.config import settings
 
 logger = logging.getLogger("pricing")
 
-# Groq's published rates. Add other models (e.g. a fallback provider) with MODEL_PRICES_JSON.
+# OpenAI/Groq published rates (OpenAI pricing page, Nov 2026) - check your provider's pricing page and override
+# with MODEL_PRICES_JSON if they changed. OpenRouter ":free" models are priced 0 automatically.
 DEFAULT_PRICES: dict[str, tuple[float, float]] = {
+    "gpt-6-luna": (0.10, 0.50),
+    "gpt-6.1-terra": (1.00, 5.00),
+    "gpt-6.1-sol": (2.00, 10.00),
+    "gpt-6-astra": (10.00, 50.00),
     "openai/gpt-oss-20b": (0.075, 0.30),
     "openai/gpt-oss-120b": (0.15, 0.60),
 }

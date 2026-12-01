@@ -46,13 +46,22 @@ def _embed_local(texts: list[str]) -> list[list[float]]:
     return [vec.tolist() for vec in model.embed(texts)]
 
 
+def _openai_embed_payload(texts: list[str]) -> dict:
+    payload = {"model": settings.embedding_model, "input": texts}
+    # text-embedding-3-* can return shorter vectors: ask for EMBEDDING_DIM (384) so the
+    # existing vector(384) database columns keep working (no migration).
+    if settings.embedding_model.startswith("text-embedding-3"):
+        payload["dimensions"] = settings.embedding_dim
+    return payload
+
+
 def _embed_openai(texts: list[str]) -> list[list[float]]:
     if not settings.openai_api_key:
         raise RuntimeError("OPENAI_API_KEY not set — required for embedding_provider=openai")
     resp = httpx.post(
         OPENAI_EMBED_URL,
         headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-        json={"model": settings.embedding_model, "input": texts},
+        json=_openai_embed_payload(texts),
         timeout=30,
     )
     resp.raise_for_status()

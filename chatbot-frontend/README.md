@@ -37,8 +37,8 @@ Things to know
 
 ## 2. Admin console
 Its own app, **one single page** (no menu of pages), with the SmartBusiness logo. It also has a test chat bubble at the bottom right.
-You enter the **admin password** (the `ADMIN_API_KEY` from the backend `.env`) once per browser tab. This is a small box on the same page,
-not a separate login screen. It cannot be removed, because without it anyone who opens the page could delete your documents.
+There is **no login**: it opens straight to the dashboard, with the backend setting `ADMIN_AUTH=false`. Anyone who can reach the backend URL can then
+read conversations and upload or delete documents, so keep the admin and the backend on a private network or behind your own login (VPN, reverse proxy).
 
 ```powershell
 cd admin-console
@@ -46,14 +46,14 @@ npm install
 copy .env.example .env      # optional: VITE_API_BASE=http://localhost:8000
 npm run dev                 # http://localhost:5173  (if the portal uses 5173: npm run dev -- --port 5174)
 ```
-Logo: copy `smart.png` from the web portal's `public/` folder into `admin-console/public/smart.png`. Until then the logo shows the built-in SVG fallback.
+Logo: `public/smart.png` (header and chat bubble) and `public/favicon.png` (browser tab) are included. Replace the files to change the logo. If `smart.png` is missing the built-in SVG fallback shows.
 Add the console's address to the backend `CORS_ORIGINS`. Production: `npm run build`, upload `dist/` to a static host, keep it private.
 
 What is on the page (top to bottom)
 | Section | What you see |
 |---|---|
-| Header | logo, backend health dot, Lock button |
-| Add knowledge (top of the page) | drag and drop several PDFs (20 MB each) with a progress bar per file, edit each title, set a category, a warning when a title will replace an existing document, retry on failure; or paste text. Next to it: the documents list with search and delete |
+| Header | logo, backend health dot |
+| Add knowledge | drag and drop several PDFs (20 MB each) with a progress bar per file, edit each title, set a category, a warning when a title will replace an existing document, retry on failure; or paste text. Below it (full width): the documents list with search and delete |
 | Usage & cost | period selector, questions, answer rate, speed, estimated cost, tokens, messages per day, cost per day, cost by model |
 | Conversations | shows the **latest 5**; pick "Show" 10 / 25 / 50 / 100 for more (then Prev / Next), plus search, result filter, open a row for the full answer, export CSV |
 | Delete old data | remove conversations older than N days |
@@ -68,7 +68,7 @@ Notes
 - Tailwind is installed only for `SmartBusinessLogo.tsx` (utilities only, no reset), so the rest of the admin is plain CSS.
 - Costs are **estimates** (about 4 characters per token, list prices). Your provider's dashboard is the real bill. Edit prices with `MODEL_PRICES_JSON` in the backend `.env`.
 - PDFs must contain real text; scanned images give "no text found".
-- The password is kept only in the browser tab (session storage) and cleared on Lock or when the tab closes. Use https in production.
+- If you set `ADMIN_AUTH=true` in the backend, this console can no longer call it (it sends no key). Use curl or scripts in that mode.
 
 ## Troubleshooting
 | Symptom | Fix |
@@ -76,4 +76,5 @@ Notes
 | CORS error in the console | add this page's address to backend `CORS_ORIGINS`, restart the backend |
 | Chat answers "something went wrong reaching the server" | backend not running, wrong `VITE_CHAT_API_URL` (restart dev server after editing `.env`), or CORS |
 | Every answer is "rate-limited by an upstream service" | LLM provider problem, read the **backend** logs |
-| Admin says "Wrong admin password" | must equal `ADMIN_API_KEY` in the backend `.env` (restart the backend after changing it) |
+| Admin shows empty sections or red errors (401/403) | backend has `ADMIN_AUTH=true`: set `ADMIN_AUTH=false` in the backend `.env` and restart it |
+| Admin page is blank | open F12, Console, read the red error; usually a mixed old/new file set, replace all files and hard refresh |

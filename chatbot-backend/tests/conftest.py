@@ -2,10 +2,13 @@ import os
 
 # must be set BEFORE the app modules are imported (settings read env at import)
 os.environ.setdefault("APP_ENV", "development")
+os.environ.setdefault("ADMIN_AUTH", "true")  # the suite tests the key check; test_admin_open_when_auth_off covers the open mode
 os.environ.setdefault("ADMIN_API_KEY", "test-admin-key-0123456789abcdef")
 os.environ.setdefault("SESSION_SECRET", "test-session-secret-0123456789abcdef0123")
 os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:6399/0")  # nothing listens here -> exercises the fallback path
 os.environ.setdefault("GUARDRAILS_MODE", "basic")
+os.environ["OPENAI_API_KEY"] = ""  # tests turn OpenAI on explicitly; a real key in the shell must not leak in
+os.environ["EMBEDDING_PROVIDER"] = "local"
 
 import pytest  # noqa: E402
 

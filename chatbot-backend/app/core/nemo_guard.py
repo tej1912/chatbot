@@ -86,15 +86,16 @@ class _NemoRunner:
                 {
                     "type": "main",
                     "engine": "openai",
-                    "model": settings.guard_llm_model,
+                    "model": settings.effective_guard_model,
                     "parameters": {
-                        "base_url": settings.guard_llm_base_url,
+                        "base_url": settings.effective_guard_base_url,
                         "api_key": settings.effective_guard_api_key,
                         "temperature": 0.0,
                         # keeps a reasoning model's chain-of-thought short so
                         # the Yes/No answer isn't cut off by max_tokens; a
                         # non-reasoning model just ignores this extra param
-                        "reasoning_effort": "low",
+                        **({"reasoning_effort": settings.effective_guard_reasoning_effort}
+                           if settings.effective_guard_reasoning_effort else {}),
                     },
                 }
             ],
@@ -151,7 +152,7 @@ def is_enabled() -> bool:
     if not settings.effective_guard_api_key:
         if _runner._disabled_reason is None:
             _runner._disabled_reason = "no API key"
-            logger.error("GUARDRAILS_MODE=nemo but no GUARD_LLM_API_KEY/GROQ_API_KEY set - NeMo layer disabled")
+            logger.error("GUARDRAILS_MODE=nemo but no GUARD_LLM_API_KEY / GROQ_API_KEY / OPENAI_API_KEY set - NeMo layer disabled")
         return False
     return True
 
@@ -161,7 +162,7 @@ def warmup() -> None:
         return
     try:
         _runner.warmup()
-        logger.info("NeMo Guardrails ready (model=%s)", settings.guard_llm_model)
+        logger.info("NeMo Guardrails ready (provider=%s, model=%s)", settings.guard_provider, settings.effective_guard_model)
     except Exception:
         logger.exception("NeMo Guardrails warmup failed - will retry on first request")
 

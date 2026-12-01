@@ -26,7 +26,7 @@ DEBUG_SENTINEL = "\x00DEBUG\x00"
 
 
 def _record_real_model(trace, stream, tier: str, estimated_in: int) -> None:
-    """If a fallback model answered, record it (not Groq) so the dashboard shows the truth."""
+    """If a fallback model answered, record it (not the first choice) so the dashboard shows the truth."""
     real = getattr(stream, "model", None)
     if real and real != trace.llm.get("model"):
         trace.generation(real, tier, estimated_in)
@@ -186,8 +186,7 @@ def _handle_chat(
 
     # 9. stream from the LLM
     full_answer = ""
-    model = settings.groq_fast_model if tier == "fast" else settings.groq_complex_model
-    trace.generation(model, tier, estimated_in)
+    trace.generation(llm.first_model(tier), tier, estimated_in)
     trace.mark("llm_start")
     stream = None
     try:

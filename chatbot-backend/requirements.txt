@@ -10,7 +10,6 @@ httpx==0.27.2
 python-dotenv==1.0.1
 tenacity==9.0.0
 groq==0.11.0
-fastembed>=0.7,<1
 pdfplumber==0.11.4
 python-multipart==0.0.9
 nemoguardrails==0.24.1
